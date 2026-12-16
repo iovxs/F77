@@ -1,0 +1,326 @@
+\documentclass{article}
+
+\usepackage{pdfpages}
+\usepackage[margin=3cm]{geometry}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xfrac}
+\usepackage{siunitx}
+\usepackage{mhchem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+
+
+\begin{document}
+\include{refs}
+
+
+\title{F75: Computer und Datenverarbeitung}
+\author{Jonas Schmallenbach}
+\date{Experiment: 2.-4.11.2026}
+\maketitle
+
+\tableofcontents
+
+\newpage
+
+\section{Introduction}
+In this experiment, the resonance behaviour of a vibrating reed is examined using automatic measurements, facilitated through a python script using classes.
+First, the lowest three resonance frequencies, according to modes 0, 1 \& 2 of the reed are mapped an interpolated with a lorentzian.
+Second, the temperaure of the setup is varied while one of the peaks is measured for each temperature, so that one can extract the temperature dependency of the vibration characteristics.\\\\
+The Amplitude is measured indirectly by modulating the output Voltage, resulting in two Signals X \& Y from which the Amplitude and Phase can be reconstructed.
+
+
+
+\section{Measurements}
+To find the locations of the resonance, we sweeped across the whole frequency range where they were expected. The resulting data is visualized in \ref{full_sweep}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width = \textwidth]{figures/full.png}
+    \caption{Full frequency sweep for finding the resonance peaks.}\label{full_sweep}
+\end{figure}
+
+Apart from the three Resonances, one can also see very narrow peaks that seem to be spaced equidistantly and lose peak height faster than the reed resonance at higher frequencies.
+These peaks most likely correspond to odd multiples of the power grid frequency of 50\,Hz that couple into the output signal through the op-amp and are therefore to be neglected as an external effect.
+The three resonance peaks where subsequently measured one by one in greater resolution, which is displayed in~\ref{peaks_near}.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}[c]{0.7\textwidth}
+        \includegraphics[width = \textwidth]{figures/nu0_A_phi_X_Y.png}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.7\textwidth}
+        \includegraphics[width = \textwidth]{figures/nu1_A_phi_X_Y.png}
+    \end{subfigure}
+\end{figure}
+\begin{figure}[!t]\ContinuedFloat
+    \centering
+    \begin{subfigure}[c]{0.7\textwidth}
+        \includegraphics[width = \textwidth]{figures/nu2_A_phi_X_Y.png}
+    \end{subfigure}
+    \caption{Resonance Peaks in higher Resolution}\label{peaks_near}
+\end{figure}
+\newpage
+We then selected the first peak ($\nu_0$) to make the temperature measurement.
+We repeated this with the second peak as our data for the first peak was not conclusive (see Analysis \& Discussion).
+The heating was done by applying voltage to a Peltier Element and, although we tried to get the right range of voltages beforehand,
+we adjusted it after the first measurement to achieve a higher temperature resolution.
+The voltage-temperature curve for both measurements can be seen in~\ref{volttemp}.
+\begin{figure}[]
+    \centering
+    \includegraphics[width = 0.7\textwidth]{figures/temp_volt.png}
+    \caption{Measured temperature of the setup over applied heating voltage in the Peltier-Element.}\label{volttemp}
+\end{figure}
+\newpage
+\section{Analysis}
+\subsection{Fitting to the Peaks}
+To determine the resonance frequency and dampening, the lorentzian model
+$$
+\zeta (f) = \frac{\zeta_0}{\sqrt{\left(f_0^2 - f^2\right)^2 + \gamma^2 f^2}}
+$$
+is fitted to the data points near the peak using an iterative approach that refines the fit range based on the last fits peak, with the initial guess beeing the maximum of the measured points.
+The fit is restricted to the direct neighbourhood of the peak as the lorentzian is only a low-order approximation of the Reed.
+Since the fit variable is the frequency $f$ and not $\omega$, the damping $\gamma$ obtained from the fit is given in Hz (it corresponds to $\gamma_\omega / 2\pi$ in eq.~(1.2) of the manual).
+The frequency of maximum amplitude $f_R$ is then calculated with
+$$
+f_R = \sqrt{f_0^2 - \frac{\gamma^2}{2}}
+$$
+The resulting Fits yield:
+
+\newcolumntype{M}{>{$}l<{$}}
+
+\begin{table}[h]
+    \centering
+    \caption{Optimal fit parameters for each measured peak.}\label{fit_params}
+    \begin{tabular}{r | M | M | M | M}
+        Mode No.    &   f_0 [Hz]        &   f_R [Hz]        &  \gamma [Hz]      &   \chi^2_{red} \\
+        \midrule
+        0           &   281.76 \pm 0.04 &   281.05 \pm 0.04 &   28.1 \pm 0.6    &   3.1          \\
+        1           &   1820.3 \pm 0.4  &   1820.3 \pm 0.4  &   22 \pm 7        &   1.2          \\
+        2           & 5121.50 \pm 0.08  &  5121.40 \pm 0.08 &   45.9 \pm 1.4    &   1.2 
+        \end{tabular}
+\end{table}
+The fits and their relative Residuals can be found in~\ref{Afits}
+
+\newpage
+
+\begin{figure}[!ht]
+    \centering
+    \begin{subfigure}[c]{0.6\textwidth}
+        \includegraphics[width = \textwidth]{figures/nu0_plot_fit_A_phi_f.png}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.6\textwidth}
+        \includegraphics[width = \textwidth]{figures/nu1_plot_fit_A_phi_f.png}
+    \end{subfigure}
+\end{figure}
+\begin{figure}[!ht]\ContinuedFloat
+    \centering
+    \begin{subfigure}[c]{0.6\textwidth}
+        \includegraphics[width = \textwidth]{figures/nu2_plot_fit_A_phi_f.png}
+    \end{subfigure}
+    \caption{Fits to the resonance peak data of the amplitude. The fit range after final iteration is highlighted.}\label{Afits}
+\end{figure}
+%Note that the relative errors for the first peak are significantly smaller than in the others.
+One can visually confirm, that the found peak locations correspond to the turning points of the Phase, following expectations.
+
+\subsection{Quality of the Fits}
+To judge the fits quantitatively, the $\chi^2$ of each fit is compared to the number of degrees of freedom.
+The probability $P$ to obtain this or a larger $\chi^2$ purely from statistical fluctuations was calculated from the $\chi^2$-distribution.
+
+\begin{table}[h]
+    \centering
+    \caption{$\chi^2$ of the Lorentzian fits. $\langle\delta_\text{stat}\rangle$ is the mean statistical error of the amplitude in the fit window, $\delta_\text{syst}$ the systematic error needed to obtain $\chi^2_{red} = 1$.}\label{chi2_table}
+    \begin{tabular}{r | M | M | M | M | M | M}
+        Mode No.    &   \chi^2  &   \text{n.d.f.}   &   \chi^2_{red}    &   P                   &   \langle\delta_\text{stat}\rangle\ [\mu V]   &   \delta_\text{syst}\ [\mu V] \\
+        \midrule
+        0           &   77.0    &   25              &   3.08            &   3 \cdot 10^{-7}     &   0.33                                        &   0.43        \\
+        1           &   26.8    &   22              &   1.22            &   0.22                &   0.58                                        &   -           \\
+        2           &   59.1    &   47              &   1.26            &   0.11                &   0.026                                       &   -
+    \end{tabular}
+\end{table}
+
+For modes 1 and 2 the fits are compatible with the data.
+For mode 0 the probability is near zero, most likely due to underestimation of the statistical errors, as in the fit range there are no global pulls visible in the residual Plot. 
+Over the whole peak, one can observe systematic pulls in the residuals, however these do not seem to follow a clear form and are most likely the result of unconsidered effects that appear locally and are not easily describable by changing the model.
+Apart from that, it is expected of our model to loose accuracy on the flanks of the Peak, as explained previously.
+To account for underestimated statistical errors, a systematic error $\delta_\text{syst}$ was estimated by replacing $\delta_i^2 \rightarrow \delta_i^2 + \delta_\text{syst}^2$ so that $\chi^2_{red} \approxeq 1$.
+For mode 0 this gives $\delta_\text{syst} = 0.43\,\mu$V, which is of the same size as the statistical error, so the estimate is justified.
+To evaluate the approximation of the model, one can test up to which distance from the peak it holds.
+For this, the Lorentzian was fitted to windows of fixed half-width centred on $f_R$:
+
+\begin{table}[h]
+    \centering
+    \caption{Reduced $\chi^2$ of the Lorentzian fit for fit windows $f_R \pm k\gamma$.}\label{window_table}
+    \begin{tabular}{r | M | M | M | M}
+        Mode No.    &   k = 0.1     &   k = 0.25    &   k = 0.5     &   k = 1       \\
+        \midrule
+        0           &   2.70        &   5.41        &   5.25        &   4.60        \\
+        1           &   1.16        &   1.15        &   1.61        &   2.34        \\
+        2           &   1.25        &   1.89        &   7.83        &   82.5
+    \end{tabular}
+\end{table}
+
+For mode 1 the approximation holds up to about $\pm 0.25\,\gamma$, for mode 2 only up to about $\pm 0.1\,\gamma$.
+For mode 0 the $chi^2$-Value, although high from the beginning, does not grow much with the window size.
+Wider windows were not tested since they would include the disturbances from the power grid.
+The restriction of the fit to the direct neighbourhood of the peak is therefore necessary and justified.
+
+\subsection{Resonance Frequency and Phase}
+
+\subsection{Quality Factor}
+The Quality factor is calculated from the fit parameters and also from the FWHM of the raw data.
+To reduce the influence of noise, the curves were smoothed by averaging 5 points before reading off the width.
+
+
+\begin{table}[h]
+    \centering
+    \caption{Quality factor from the fit and from the width of the resonance curves.}\label{Q_table}
+    \begin{tabular}{r | M | M }
+        Mode No.    &   Q = f_0/\gamma      &   Q = f_R / \text{FWHM}     \\
+        \midrule
+        0           &   10.0 \pm 0.2        &   10.0                                         \\
+        1           &   82 \pm 26           &   79.7                                 \\
+        2           &   111.6 \pm 3.3       &   103.3                      
+
+    \end{tabular}
+\end{table}
+
+Both methods agree well. 
+The quality factor grows with frequency, the fundamental mode is damped about ten times more strongly than the higher modes.
+This is most likely due to the fact that with one fixed and one open end of the reed, this mode corresponds to a relatively large spacial movement and experiences the most damping due to inner stress.
+
+
+\subsection{Frequency Ratios}
+The ratios of the eigenfrequencies were compared to the theoretical values in the manual.
+As it refers to the undamped eigenfrequencies, the fitted $f_0$ were used.
+
+\begin{table}[h]
+    \centering
+    \caption{Measured frequency ratios compared to theory.}\label{ratio_table}
+    \begin{tabular}{l | M | M | M | M}
+        Ratio           &   \text{measured}         &   \text{theory}   &   \text{deviation}    &   \text{deviation}\ [\sigma] \\
+        \midrule
+        $\nu_1/\nu_0$   &   6.4607 \pm 0.0017       &   6.267           &   +3.09\,\%           &   117          \\
+        $\nu_2/\nu_0$   &   18.1771 \pm 0.0024      &   17.548          &   +3.58\,\%           &   266          \\
+        $\nu_2/\nu_1$   &   2.8135 \pm 0.0006       &   2.8001          &   +0.48\,\%           &   21
+    \end{tabular}
+\end{table}
+
+All ratios deviate significantly from theory, but by different amounts.
+The ratio of the two higher modes agrees to $0.5\,\%$, while both ratios involving $\nu_0$ are about $3\,\%$ too large, so the fundamental frequency is about $3\,\%$ lower than expected relative to the other modes.
+
+The absolute values are not meaningful since the reed dimensions are only approximately known, but they should be the same for all modes.
+Together with the low quality factor, this indicates that the fundamental mode is affected by an additional effect that the ideal clamped-reed model does not contain.
+
+
+
+\subsection{Temperature Dependence}
+For every heater voltage, a full resonance curve was recorded and recursively fitted with the Lorentzian as above, with a fit window of $\pm 0.5\,\gamma$ to have enough points at the coarser frequency step.
+The reduced $\chi^2$ of the individual fits lie between $1.1$ and $5.1$ for mode 0 and between $1.1$ and $2.7$ for mode 1.
+The temperature of each sweep is the mean of the Pt1000 readings during the fit window.
+Its error is the standard deviation of these readings, added in quadrature to the resolution of the temperature reading ($0.65\,$K$/\sqrt{12}$), which gives $0.2 - 0.9\,$K.\\\\
+Since both $f_R$ and $T$ have errors, the linear regression $f_R(T) = aT + b$ was done as an orthogonal distance regression (ODR), which minimises the same distance-weighted $\chi^2$.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{subfigure}[c]{0.49\textwidth}
+        \includegraphics[width = \textwidth]{figures/night1_fR_T_fit.png}
+        \caption{Mode 0}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.49\textwidth}
+        \includegraphics[width = \textwidth]{figures/night2_fR_T_fit.png}
+        \caption{Mode 1}
+    \end{subfigure}
+    \caption{Resonance frequency $f_R$ over temperature with linear ODR fit and residuals.}\label{fR_T}
+\end{figure}
+
+\begin{table}[h]
+    \centering
+    \caption{Results of the linear ODR fit $f_R(T) = aT + b$.}\label{T_fit_table}
+    \begin{tabular}{r | M | M | M | M}
+        Mode No.    &   a\ [\mathrm{Hz/K}]              &   b\ [\mathrm{Hz}]    &   \chi^2_{red}    &   P               \\
+        \midrule
+        0           &   (-6.98 \pm 0.21)\cdot 10^{-3}   &   281.276 \pm 0.010   &   220             &   \approx 0       \\
+        1           &   -0.4244 \pm 0.0041              &   1829.81 \pm 0.16    &   2.75            &   6 \cdot 10^{-4}
+    \end{tabular}
+\end{table}
+
+\paragraph{Mode 1}
+The resonance frequency of mode 1 falls linearly with temperature over the whole range, as seen in~\ref{fR_T}.
+The residuals do not show a trend, so the linear model is appropriate, but the scatter exceeds the statistical errors of $f_R$.
+Possible reasons are temperature drifts during the $\approx 50\,$min long sweeps and a difference between the temperature of the reed and that of the copper block the Pt 1000 and the Peltier element sit on.
+As per the manual, a systematic error $\delta_\text{syst}$ on $f_R$ was added in quadrature until $\chi^2_{red} = 1$, which requires $\delta_\text{syst} = 0.20\,$Hz.
+The refit then yields
+$$
+a = (-0.4245 \pm 0.0067)\,\frac{\mathrm{Hz}}{\mathrm{K}}, \qquad b = (1829.82 \pm 0.26)\,\mathrm{Hz}.
+$$
+Relative to the resonance frequency at room temperature this is a temperature coefficient of
+$$
+\frac{1}{f_R}\frac{\mathrm{d}f_R}{\mathrm{d}T} = -(2.33 \pm 0.04) \cdot 10^{-4}\,\mathrm{K}^{-1}.
+$$
+The sign can be understood from eq.~(1.20), $\nu_n \propto \frac{d}{l^2}\sqrt{E/\rho}$.
+Thermal expansion alone (coefficient $\alpha$) changes $d/l^2 \propto (1 - \alpha\Delta T)$ and $\rho^{-1/2} \propto (1 + \tfrac{3}{2}\alpha\Delta T)$, so it would \emph{increase} the frequency by $\tfrac{1}{2}\alpha \approx 10^{-5}\,$K$^{-1}$.
+The decrease must therefore come from the Young's modulus, which becomes smaller with rising temperature.
+With increasing thermal motion the mean distance between the atoms grows, and due to the anharmonicity of the interatomic potential its curvature, and with it the restoring force, decreases.
+From $\frac{1}{f}\frac{\mathrm{d}f}{\mathrm{d}T} = \frac{\alpha}{2} + \frac{1}{2E}\frac{\mathrm{d}E}{\mathrm{d}T}$ and $\alpha_\text{brass} \approx 2 \cdot 10^{-5}\,$K$^{-1}$ we obtain
+$$
+\frac{1}{E}\frac{\mathrm{d}E}{\mathrm{d}T} \approx -4.9 \cdot 10^{-4}\,\mathrm{K}^{-1}.
+$$
+
+\paragraph{Mode 0.}
+For mode 0 the linear model is clearly rejected ($\chi^2_{red} = 220$).
+The resonance frequency first \emph{rises} by $0.46\,$Hz between $23\,^\circ$C and $35\,^\circ$C and then falls again, and the total change over the whole range is below $0.5\,$Hz.
+If mode 0 had the same relative temperature coefficient as mode 1, a decrease of $-0.066\,$Hz/K, i.e.\ about $-2.2\,$Hz over the measured range, would be expected.
+Even with a systematic error of $0.14\,$Hz (needed for $\chi^2_{red} = 1$) the slope $a = (-6.9 \pm 3.3) \cdot 10^{-3}\,$Hz/K is an order of magnitude smaller.
+The material effect therefore has to be compensated by another temperature dependent effect that mostly affects the fundamental mode, which is consistent with the anomalies in the frequency ratios and the quality factor found above.
+Furthermore, the resonance frequency of mode 0 at the start of the night measurement ($280.76\,$Hz at $23.1\,^\circ$C) differs by $0.3\,$Hz from the value measured in part A at almost the same temperature ($281.05\,$Hz at $23.4\,^\circ$C), so the fundamental is not even reproducible at this level.
+In addition, the temperature saturated at $\approx 55.5\,^\circ$C for all heater voltages $\geq 0.86\,$V (see~\ref{volttemp}), since the power supply of the Peltier element reached its limit.
+Eight of the 15 measurements therefore lie at practically the same temperature.
+For these reasons mode 1 was measured in a second night, with the heater voltage limited to $0.9\,$V.
+
+\paragraph{Damping and amplitude.}
+The fitted damping $\gamma$ and the peak amplitude $A_\text{max}$ are shown in~\ref{gamma_A_T}.
+For mode 0, $\gamma$ decreases steadily from $28.1\,$Hz to $25.2\,$Hz (about $-10\,\%$), whereas for mode 1 no significant trend is found (slope $(-0.012 \pm 0.014)\,$Hz/K).
+The peak amplitude decreases by about $13\,\%$ for both modes over the temperature range.
+For mode 0 this happens although the damping decreases, which would increase the amplitude; the fitted driving term $\zeta_0$ falls by more than $20\,\%$ for both modes.
+This points to a change of the electrostatic coupling, i.e.\ of the gaps $g_a$, $g_d$ between reed and electrodes (eqs.~(2.1), (2.7)), caused by thermal expansion of the holder.
+
+\begin{figure}[!ht]
+    \centering
+    \begin{subfigure}[c]{0.49\textwidth}
+        \includegraphics[width = \textwidth]{figures/night1_gamma_T.png}
+        \caption{$\gamma$, mode 0}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.49\textwidth}
+        \includegraphics[width = \textwidth]{figures/night2_gamma_T.png}
+        \caption{$\gamma$, mode 1}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.49\textwidth}
+        \includegraphics[width = \textwidth]{figures/night1_A_T.png}
+        \caption{$A_\text{max}$, mode 0}
+    \end{subfigure}
+    \begin{subfigure}[c]{0.49\textwidth}
+        \includegraphics[width = \textwidth]{figures/night2_A_T.png}
+        \caption{$A_\text{max}$, mode 1}
+    \end{subfigure}
+    \caption{Fitted damping $\gamma$ and peak amplitude $A_\text{max}$ over temperature.}\label{gamma_A_T}
+\end{figure}
+
+\newpage
+
+
+\section{Discussion}
+
+
+\newpage
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\newpage
+\includepdf[pagecommand = \section{Appendix}, scale = 0.75, pages = 1]{figures/jupyter.pdf}
+\includepdf[scale = 1, pages = 2-, scale = 0.9]{figures/jupyter.pdf}
+
+\end{document}
